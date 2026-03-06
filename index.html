@@ -1,0 +1,2282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Docker Universe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --docker-blue: #0db7ed;
+      --docker-dark: #002c4e;
+      --docker-accent: #00d4ff;
+      --neon-green: #39ff14;
+      --void: #000d1a;
+      --glow: 0 0 20px var(--docker-accent), 0 0 40px rgba(0,212,255,0.3);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--void);
+      color: #c0e8ff;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      width: 18px; height: 18px;
+      border: 2px solid var(--docker-accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, border-color 0.2s;
+      mix-blend-mode: screen;
+    }
+    .cursor-dot {
+      width: 5px; height: 5px;
+      background: var(--docker-accent);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.05s;
+    }
+
+    /* Stars Background */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle linear infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Grid lines */
+    .grid-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: breathe 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .hero-bg-circle.c1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(13,183,237,0.15), transparent 70%);
+      top: -100px; left: -150px;
+    }
+    .hero-bg-circle.c2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(57,255,20,0.08), transparent 70%);
+      bottom: -80px; right: -100px;
+      animation-delay: -3s;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Whale Animation */
+    .whale-container {
+      position: relative;
+      width: 220px; height: 220px;
+      margin-bottom: 2rem;
+      animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-20px) rotate(2deg); }
+    }
+
+    .whale-body {
+      width: 200px; height: 130px;
+      background: linear-gradient(135deg, var(--docker-blue), #0080b3);
+      border-radius: 60% 40% 40% 60% / 60% 60% 40% 40%;
+      position: absolute;
+      top: 50px; left: 10px;
+      box-shadow: var(--glow), inset 0 -10px 30px rgba(0,0,0,0.3);
+      animation: whalePulse 3s ease-in-out infinite;
+    }
+    @keyframes whalePulse {
+      0%, 100% { box-shadow: var(--glow), inset 0 -10px 30px rgba(0,0,0,0.3); }
+      50% { box-shadow: 0 0 40px var(--docker-accent), 0 0 80px rgba(0,212,255,0.5), inset 0 -10px 30px rgba(0,0,0,0.3); }
+    }
+
+    .whale-eye {
+      width: 18px; height: 18px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 68px; left: 155px;
+      box-shadow: 0 0 8px white;
+    }
+    .whale-eye::after {
+      content:'';
+      width: 8px; height: 8px;
+      background: #001a2e;
+      border-radius: 50%;
+      position: absolute;
+      top: 5px; left: 5px;
+    }
+
+    .whale-tail {
+      width: 0; height: 0;
+      border-top: 30px solid transparent;
+      border-bottom: 30px solid transparent;
+      border-right: 50px solid var(--docker-blue);
+      position: absolute;
+      top: 75px; left: -35px;
+      filter: drop-shadow(-4px 0 10px rgba(13,183,237,0.6));
+    }
+
+    /* Containers on whale */
+    .container-block {
+      position: absolute;
+      border-radius: 6px;
+      border: 2px solid rgba(0,212,255,0.6);
+      background: rgba(0,44,78,0.8);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.45rem;
+      color: var(--docker-accent);
+      letter-spacing: 1px;
+      animation: containerBlink 2s ease-in-out infinite;
+      box-shadow: 0 0 10px rgba(0,212,255,0.3), inset 0 0 10px rgba(0,212,255,0.05);
+    }
+    .container-block:nth-child(3) { width:55px;height:28px; top:28px; left:55px; animation-delay:0s; }
+    .container-block:nth-child(4) { width:55px;height:28px; top:28px; left:118px; animation-delay:0.4s; }
+    .container-block:nth-child(5) { width:55px;height:28px; top:2px; left:55px; animation-delay:0.8s; }
+    .container-block:nth-child(6) { width:55px;height:28px; top:2px; left:118px; animation-delay:1.2s; }
+    @keyframes containerBlink {
+      0%, 100% { border-color: rgba(0,212,255,0.6); box-shadow: 0 0 10px rgba(0,212,255,0.3); }
+      50% { border-color: rgba(0,212,255,1); box-shadow: 0 0 20px rgba(0,212,255,0.8), inset 0 0 15px rgba(0,212,255,0.1); }
+    }
+
+    /* Bubbles */
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(0,212,255,0.4);
+      background: rgba(0,212,255,0.05);
+      animation: rise linear infinite;
+      pointer-events: none;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.8; }
+      100% { transform: translateY(-200px) scale(0.3); opacity: 0; }
+    }
+
+    /* Hero Text */
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 900;
+      letter-spacing: 4px;
+      line-height: 1;
+      background: linear-gradient(90deg, #fff 0%, var(--docker-accent) 50%, #fff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+      margin-bottom: 0.5rem;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: rgba(192,232,255,0.7);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideUp 1s ease 0.3s both;
+    }
+    .hero-desc {
+      max-width: 520px;
+      color: rgba(192,232,255,0.55);
+      line-height: 1.8;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      animation: fadeSlideUp 1s ease 0.6s both;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: transparent;
+      border: 2px solid var(--docker-accent);
+      color: var(--docker-accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.3s;
+      animation: fadeSlideUp 1s ease 0.9s both;
+    }
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: var(--docker-accent);
+      transition: left 0.35s cubic-bezier(0.4,0,0.2,1);
+      z-index: -1;
+    }
+    .cta-btn:hover::before { left: 0; }
+    .cta-btn:hover { color: var(--void); }
+
+    /* Scroll arrow */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-hint span { font-size: 0.65rem; letter-spacing: 3px; color: rgba(192,232,255,0.4); }
+    .scroll-hint svg { color: var(--docker-accent); }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+
+    /* Section Base */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      color: var(--docker-accent);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--docker-accent);
+      box-shadow: 0 0 6px var(--docker-accent);
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 700;
+      color: white;
+      margin-bottom: 1rem;
+    }
+    .section-title span { color: var(--docker-accent); }
+
+    /* Concepts Section */
+    .concepts { max-width: 1200px; margin: 0 auto; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: linear-gradient(135deg, rgba(0,44,78,0.6), rgba(0,13,26,0.8));
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), border-color 0.3s, box-shadow 0.3s;
+      cursor: none;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--docker-accent), transparent);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+    .card:hover::before { transform: scaleX(1); }
+    .card::after {
+      content: '';
+      position: absolute;
+      top: -50%; right: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle at center, rgba(0,212,255,0.04) 0%, transparent 60%);
+      transition: opacity 0.3s;
+      opacity: 0;
+    }
+    .card:hover::after { opacity: 1; }
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: rgba(0,212,255,0.5);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0,212,255,0.1);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+      animation: iconFloat 3s ease-in-out infinite;
+    }
+    .card:nth-child(2) .card-icon { animation-delay: -1s; }
+    .card:nth-child(3) .card-icon { animation-delay: -2s; }
+    .card:nth-child(4) .card-icon { animation-delay: -0.5s; }
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      color: var(--docker-accent);
+      margin-bottom: 0.8rem;
+      letter-spacing: 2px;
+    }
+    .card-text { color: rgba(192,232,255,0.6); line-height: 1.7; font-size: 0.92rem; font-weight: 300; }
+
+    /* Pipeline Section */
+    .pipeline-section {
+      background: linear-gradient(180deg, transparent, rgba(0,44,78,0.15), transparent);
+    }
+    .pipeline-inner { max-width: 900px; margin: 0 auto; }
+
+    .pipeline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-top: 3rem;
+    }
+
+    .pipeline-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .step-box {
+      width: 120px; height: 80px;
+      background: linear-gradient(135deg, rgba(0,44,78,0.9), rgba(0,13,26,0.9));
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 1px;
+      color: var(--docker-accent);
+      cursor: none;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .step-box:hover {
+      border-color: var(--docker-accent);
+      box-shadow: var(--glow);
+      transform: scale(1.08);
+    }
+    .step-box .step-icon { font-size: 1.6rem; }
+    .step-box .ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid var(--docker-accent);
+      animation: rippleOut 2s ease-out infinite;
+      opacity: 0;
+    }
+    .step-box .ripple:nth-child(2) { animation-delay: 0.7s; }
+    .step-box .ripple:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes rippleOut {
+      0% { width: 0; height: 0; top: 50%; left: 50%; opacity: 0.8; }
+      100% { width: 150px; height: 150px; top: -35px; left: -15px; opacity: 0; }
+    }
+
+    .pipeline-arrow {
+      width: 50px; height: 2px;
+      background: linear-gradient(90deg, var(--docker-accent), transparent);
+      position: relative;
+      margin: 0 -1px;
+    }
+    .pipeline-arrow::after {
+      content: '';
+      position: absolute;
+      right: 0; top: -4px;
+      border-left: 8px solid var(--docker-accent);
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+    .pipeline-arrow .flow-dot {
+      position: absolute;
+      width: 6px; height: 6px;
+      background: var(--docker-accent);
+      border-radius: 50%;
+      top: -2px;
+      animation: flowAlong 1.5s linear infinite;
+      box-shadow: 0 0 8px var(--docker-accent);
+    }
+    .pipeline-step:nth-child(3) .flow-dot { animation-delay: 0.5s; }
+    .pipeline-step:nth-child(5) .flow-dot { animation-delay: 1s; }
+    .pipeline-step:nth-child(7) .flow-dot { animation-delay: 1.5s; }
+    @keyframes flowAlong {
+      0% { left: 0; opacity: 1; }
+      100% { left: 44px; opacity: 0; }
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 0.6rem;
+      letter-spacing: 2px;
+      color: rgba(192,232,255,0.4);
+      text-transform: uppercase;
+    }
+
+    /* Terminal Section */
+    .terminal-section { max-width: 900px; margin: 0 auto; }
+
+    .terminal {
+      background: #0a0f14;
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 3rem;
+      box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,255,0.05);
+    }
+
+    .terminal-bar {
+      background: rgba(0,44,78,0.8);
+      padding: 0.8rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0,212,255,0.1);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #febc2e; }
+    .dot.g { background: #28c840; }
+    .terminal-title { margin-left: 8px; font-size: 0.7rem; letter-spacing: 2px; color: rgba(192,232,255,0.4); font-family: 'Orbitron', sans-serif; }
+
+    .terminal-body { padding: 1.5rem; font-family: 'Courier New', monospace; font-size: 0.88rem; line-height: 2; }
+    .cmd { color: var(--neon-green); }
+    .output { color: rgba(192,232,255,0.55); padding-left: 1rem; }
+    .comment { color: rgba(0,212,255,0.4); }
+    .highlight { color: var(--docker-accent); font-weight: bold; }
+
+    .typing-line {
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid var(--neon-green);
+      animation: typing 1.5s steps(40) forwards, blinkCursor 0.7s step-end infinite;
+      width: 0;
+    }
+    @keyframes typing {
+      to { width: 100%; }
+    }
+    @keyframes blinkCursor {
+      0%, 100% { border-color: transparent; }
+      50% { border-color: var(--neon-green); }
+    }
+
+    /* Stats Section */
+    .stats-section {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .stat-card {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border: 1px solid rgba(0,212,255,0.1);
+      border-radius: 16px;
+      background: rgba(0,44,78,0.2);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0,212,255,0.4);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 80%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--docker-accent), transparent);
+    }
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--docker-accent);
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(0,212,255,0.6);
+      animation: countGlow 2s ease-in-out infinite;
+    }
+    @keyframes countGlow {
+      0%, 100% { text-shadow: 0 0 20px rgba(0,212,255,0.4); }
+      50% { text-shadow: 0 0 40px rgba(0,212,255,0.9); }
+    }
+    .stat-label { color: rgba(192,232,255,0.5); letter-spacing: 2px; font-size: 0.75rem; text-transform: uppercase; }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(0,212,255,0.08);
+    }
+    .footer-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.5rem;
+      color: var(--docker-accent);
+      letter-spacing: 4px;
+      margin-bottom: 1rem;
+      display: block;
+      animation: shimmer 3s linear infinite;
+      background: linear-gradient(90deg, var(--docker-accent), white, var(--docker-accent));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-text { color: rgba(192,232,255,0.3); font-size: 0.8rem; letter-spacing: 2px; }
+
+    /* Particles */
+    .particles-canvas { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0; }
+
+    /* Animations for sections on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scanlines effect */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Glitch effect on title */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, #fff 0%, var(--docker-accent) 50%, #fff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glitch::before {
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+    .glitch::after {
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      92% { transform: translate(-3px, 1px); opacity: 0.8; }
+      94% { transform: translate(3px, -1px); opacity: 0; }
+      96% { transform: translate(-2px, 0); opacity: 0.6; }
+      98% { transform: translate(0); opacity: 0; }
+    }
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); opacity: 0; }
+      93% { transform: translate(3px, 1px); opacity: 0.8; }
+      95% { transform: translate(-3px, -1px); opacity: 0; }
+      97% { transform: translate(2px, 0); opacity: 0.6; }
+      99% { transform: translate(0); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .pipeline { gap: 1rem; }
+      .pipeline-arrow { display: none; }
+      .whale-container { transform: scale(0.85); }
+    }
+
+    /* ===== QUIZ SECTION ===== */
+    .quiz-section { max-width: 820px; margin: 0 auto; }
+
+    /* Name Gate */
+    .name-gate {
+      background: linear-gradient(135deg, rgba(0,44,78,0.7), rgba(0,13,26,0.9));
+      border: 1px solid rgba(0,212,255,0.2);
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    .name-gate-icon { font-size: 3.5rem; margin-bottom: 1rem; display: block; animation: iconFloat 3s ease-in-out infinite; }
+    .name-gate h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      color: white;
+      margin-bottom: 0.6rem;
+      letter-spacing: 2px;
+    }
+    .name-gate p { color: rgba(192,232,255,0.5); margin-bottom: 2rem; font-weight: 300; }
+    .name-input-wrap { display: flex; gap: 12px; max-width: 480px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+    .name-input {
+      flex: 1;
+      min-width: 220px;
+      background: rgba(0,13,26,0.8);
+      border: 1.5px solid rgba(0,212,255,0.3);
+      border-radius: 10px;
+      padding: 0.85rem 1.2rem;
+      color: #c0e8ff;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      cursor: none;
+    }
+    .name-input::placeholder { color: rgba(192,232,255,0.3); }
+    .name-input:focus { border-color: var(--docker-accent); box-shadow: 0 0 20px rgba(0,212,255,0.2); }
+    .start-btn {
+      padding: 0.85rem 2rem;
+      background: var(--docker-accent);
+      border: none;
+      border-radius: 10px;
+      color: var(--void);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      cursor: none;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px rgba(0,212,255,0.4);
+    }
+    .start-btn:hover { transform: scale(1.05); box-shadow: 0 0 35px rgba(0,212,255,0.7); }
+
+    /* Quiz Arena */
+    .quiz-arena { display: none; margin-top: 3rem; }
+    .quiz-arena.active { display: block; }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .quiz-player {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: var(--docker-accent);
+      letter-spacing: 2px;
+    }
+    .quiz-player span { color: white; }
+    .quiz-score-display {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: rgba(192,232,255,0.5);
+      letter-spacing: 2px;
+    }
+    .quiz-score-display span { color: var(--neon-green); }
+
+    /* Progress bar */
+    .quiz-progress-wrap {
+      background: rgba(0,44,78,0.5);
+      border-radius: 20px;
+      height: 6px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      border: 1px solid rgba(0,212,255,0.1);
+    }
+    .quiz-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--docker-accent), var(--neon-green));
+      border-radius: 20px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 10px rgba(0,212,255,0.5);
+    }
+
+    /* Question Card */
+    .question-card {
+      background: linear-gradient(135deg, rgba(0,44,78,0.6), rgba(0,13,26,0.85));
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 20px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .question-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--docker-accent), var(--neon-green), var(--docker-accent));
+      background-size: 200% auto;
+      animation: shimmer 2s linear infinite;
+    }
+
+    .question-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--docker-accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .question-num::before { content:''; display:block; width:24px; height:1px; background:var(--docker-accent); box-shadow:0 0 6px var(--docker-accent); }
+
+    .question-text {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: white;
+      font-weight: 600;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 550px) { .options-grid { grid-template-columns: 1fr; } }
+
+    .option-btn {
+      background: rgba(0,13,26,0.7);
+      border: 1.5px solid rgba(0,212,255,0.2);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      color: #c0e8ff;
+      font-family: 'Exo 2', sans-serif;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: none;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .option-btn .opt-label {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,212,255,0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      flex-shrink: 0;
+      transition: all 0.25s;
+    }
+    .option-btn:not(:disabled):hover {
+      border-color: var(--docker-accent);
+      background: rgba(0,44,78,0.7);
+      transform: translateX(5px);
+      box-shadow: 0 0 20px rgba(0,212,255,0.15);
+    }
+    .option-btn:not(:disabled):hover .opt-label {
+      background: var(--docker-accent);
+      color: var(--void);
+      border-color: var(--docker-accent);
+    }
+    .option-btn.correct {
+      border-color: #39ff14;
+      background: rgba(57,255,20,0.08);
+      color: #39ff14;
+      box-shadow: 0 0 25px rgba(57,255,20,0.3), inset 0 0 20px rgba(57,255,20,0.05);
+      animation: correctPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .option-btn.correct .opt-label { background: #39ff14; color: #000; border-color: #39ff14; }
+    @keyframes correctPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    .option-btn.wrong {
+      border-color: #ff4757;
+      background: rgba(255,71,87,0.08);
+      color: #ff4757;
+      box-shadow: 0 0 25px rgba(255,71,87,0.3), inset 0 0 20px rgba(255,71,87,0.05);
+      animation: wrongShake 0.4s ease;
+    }
+    .option-btn.wrong .opt-label { background: #ff4757; color: white; border-color: #ff4757; }
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .option-btn.reveal-correct {
+      border-color: rgba(57,255,20,0.4);
+      background: rgba(57,255,20,0.04);
+      color: rgba(57,255,20,0.7);
+    }
+    .option-btn:disabled { cursor: not-allowed; }
+
+    /* Inline answer feedback */
+    .answer-feedback {
+      margin-top: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: feedbackSlide 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+      line-height: 1.5;
+    }
+    @keyframes feedbackSlide {
+      from { opacity:0; transform: translateY(10px) scale(0.97); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .answer-feedback.correct-fb {
+      background: rgba(57,255,20,0.08);
+      border: 1px solid rgba(57,255,20,0.35);
+      color: #39ff14;
+      box-shadow: 0 0 20px rgba(57,255,20,0.1);
+    }
+    .answer-feedback.wrong-fb {
+      background: rgba(255,71,87,0.08);
+      border: 1px solid rgba(255,71,87,0.35);
+      color: #ff4757;
+      box-shadow: 0 0 20px rgba(255,71,87,0.1);
+    }
+    .feedback-icon { font-size: 1.3rem; flex-shrink: 0; line-height: 1; }
+    .feedback-text { display: flex; flex-direction: column; gap: 3px; }
+    .feedback-label { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 2px; }
+    .feedback-explain { font-weight: 300; font-size: 0.88rem; opacity: 0.85; }
+
+    /* Next btn */
+    .next-btn {
+      margin-top: 1.5rem;
+      padding: 0.85rem 2.5rem;
+      background: transparent;
+      border: 2px solid var(--docker-accent);
+      border-radius: 10px;
+      color: var(--docker-accent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      cursor: none;
+      transition: all 0.3s;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .next-btn.visible { display: inline-flex; align-items: center; gap: 8px; animation: fadeSlideUp 0.4s ease both; }
+    .next-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:var(--docker-accent); transition:left 0.3s; z-index:-1; }
+    .next-btn:hover::before { left:0; }
+    .next-btn:hover { color: var(--void); }
+
+    /* ===== COMPLETION POPUP ===== */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(10px);
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s;
+      padding: 1rem;
+    }
+    .popup-overlay.show { opacity: 1; pointer-events: all; }
+
+    .popup-box {
+      background: linear-gradient(145deg, rgba(0,44,78,0.98), rgba(0,13,26,0.98));
+      border-radius: 28px;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      transform: scale(0.8) translateY(40px);
+      transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+      border: 1px solid rgba(0,212,255,0.25);
+      box-shadow: 0 0 80px rgba(0,212,255,0.12);
+      overflow: hidden;
+    }
+    .popup-box::before {
+      content:'';
+      position: absolute;
+      top:0; left:0; width:100%; height:3px;
+      background: linear-gradient(90deg, var(--docker-accent), var(--neon-green), var(--docker-accent));
+      background-size: 200% auto;
+      animation: shimmer 2s linear infinite;
+    }
+    .popup-overlay.show .popup-box { transform: scale(1) translateY(0); }
+
+    .popup-trophy { font-size: 5rem; display: block; margin-bottom: 0.8rem; animation: trophyBounce 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.2s both; }
+    @keyframes trophyBounce { from { transform: scale(0) rotate(-15deg); } to { transform: scale(1) rotate(0); } }
+
+    .popup-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--docker-accent);
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(0,212,255,0.5);
+    }
+    .popup-subtitle { color: rgba(192,232,255,0.55); font-weight: 300; margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+    .popup-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .popup-score-big {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: white;
+      line-height: 1;
+      text-shadow: 0 0 30px rgba(255,255,255,0.3);
+    }
+    .popup-score-big span { color: var(--docker-accent); font-size: 2rem; }
+    .popup-rank-pill {
+      background: rgba(0,212,255,0.1);
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 50px;
+      padding: 0.4rem 1.2rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: var(--docker-accent);
+      letter-spacing: 1px;
+    }
+
+    .popup-cert-cta {
+      background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(57,255,20,0.08));
+      border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 14px;
+      padding: 1.2rem 1.5rem;
+      margin-bottom: 1.8rem;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .popup-cert-icon { font-size: 2.2rem; flex-shrink: 0; }
+    .popup-cert-text { flex: 1; }
+    .popup-cert-text strong {
+      display: block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      color: var(--docker-accent);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .popup-cert-text p { color: rgba(192,232,255,0.55); font-size: 0.82rem; font-weight: 300; line-height: 1.5; }
+
+    .popup-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .popup-btn {
+      padding: 0.85rem 1.8rem;
+      border-radius: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      cursor: none;
+      font-weight: 700;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .popup-btn.primary { background: var(--docker-accent); color: var(--void); box-shadow: 0 0 25px rgba(0,212,255,0.4); }
+    .popup-btn.primary:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,212,255,0.7); }
+    .popup-btn.secondary { background: transparent; border: 2px solid rgba(192,232,255,0.2); color: rgba(192,232,255,0.5); }
+    .popup-btn.secondary:hover { border-color: var(--docker-accent); color: var(--docker-accent); }
+
+    /* Confetti particles */
+    .confetti-piece {
+      position: fixed;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 6000;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ===== CERTIFICATE ===== */
+    .certificate-wrap {
+      display: none;
+      margin-top: 3rem;
+      animation: fadeSlideUp 0.7s ease both;
+    }
+    .certificate-wrap.active { display: block; }
+
+    /* Landscape certificate card */
+    .cert-container {
+      position: relative;
+      background: linear-gradient(120deg, #000d1a 0%, #001a30 50%, #000d1a 100%);
+      border-radius: 20px;
+      border: 2px solid rgba(0,212,255,0.35);
+      box-shadow: 0 0 80px rgba(0,212,255,0.12), inset 0 0 100px rgba(0,44,78,0.4);
+      overflow: hidden;
+      /* Landscape: wide */
+      width: 100%;
+      min-height: 340px;
+    }
+
+    /* Decorative background watermark */
+    .cert-container::before {
+      content: '⚓';
+      position: absolute;
+      font-size: 280px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 0;
+      line-height: 1;
+    }
+
+    /* Corner decorations */
+    .cert-corner {
+      position: absolute;
+      width: 50px; height: 50px;
+      border-color: rgba(0,212,255,0.45);
+      border-style: solid;
+      z-index: 2;
+    }
+    .cert-corner.tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; border-radius: 6px 0 0 0; }
+    .cert-corner.tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; border-radius: 0 6px 0 0; }
+    .cert-corner.bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; border-radius: 0 0 0 6px; }
+    .cert-corner.br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; border-radius: 0 0 6px 0; }
+
+    /* Main landscape layout: left content + right signature column */
+    .cert-layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      min-height: 340px;
+    }
+
+    /* Left: main certificate content */
+    .cert-left {
+      padding: 2.5rem 2rem 2.5rem 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid rgba(0,212,255,0.1);
+    }
+
+    .cert-header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .cert-badge { font-size: 2.8rem; animation: badgeSpin 3s ease-in-out infinite; flex-shrink: 0; }
+    @keyframes badgeSpin { 0%,100%{transform:rotate(-4deg) scale(1)} 50%{transform:rotate(4deg) scale(1.05)} }
+    .cert-header-text {}
+    .cert-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 4px;
+      color: rgba(192,232,255,0.35);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .cert-main-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.7rem);
+      font-weight: 900;
+      color: var(--docker-accent);
+      letter-spacing: 3px;
+      text-shadow: 0 0 20px rgba(0,212,255,0.5);
+      line-height: 1;
+    }
+
+    .cert-body { color: rgba(192,232,255,0.45); font-weight: 300; font-size: 0.88rem; margin-bottom: 0.3rem; }
+
+    .cert-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 900;
+      color: white;
+      margin: 0.2rem 0 0.8rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #fff, var(--docker-accent), #fff);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: shimmer 3s linear infinite;
+      line-height: 1.2;
+    }
+
+    .cert-score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,212,255,0.07);
+      border: 1px solid rgba(0,212,255,0.25);
+      border-radius: 50px;
+      padding: 0.4rem 1rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      color: var(--docker-accent);
+      letter-spacing: 1px;
+      margin-bottom: 0.8rem;
+    }
+
+    .cert-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(0,212,255,0.08);
+    }
+
+    /* Score ring in left side */
+    .score-ring-wrap { flex-shrink: 0; }
+    .score-ring { position: relative; width: 80px; height: 80px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+    }
+    .score-ring-val .big { font-size: 1.1rem; font-weight: 900; color: var(--docker-accent); }
+    .score-ring-val .small { font-size: 0.45rem; color: rgba(192,232,255,0.4); letter-spacing: 1px; }
+
+    .cert-date { font-size: 0.7rem; color: rgba(192,232,255,0.3); letter-spacing: 2px; }
+    .cert-seal-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.5rem;
+      letter-spacing: 2px;
+      color: rgba(0,212,255,0.3);
+      margin-top: 3px;
+    }
+
+    /* Right: signature column */
+    .cert-right {
+      width: 200px;
+      padding: 2rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      background: linear-gradient(180deg, rgba(0,44,78,0.2), rgba(0,212,255,0.03));
+    }
+
+    /* Hallmark stamp */
+    .cert-hallmark {
+      position: relative;
+      width: 80px;
+      height: 80px;
+    }
+    .hallmark-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0,212,255,0.5);
+      animation: hallmarkSpin 8s linear infinite;
+    }
+    .hallmark-ring::before, .hallmark-ring::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+    }
+    .hallmark-ring-2 {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1px dashed rgba(0,212,255,0.3);
+      animation: hallmarkSpin 12s linear infinite reverse;
+    }
+    @keyframes hallmarkSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .hallmark-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,212,255,0.15), rgba(0,44,78,0.5));
+      border: 1px solid rgba(0,212,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      box-shadow: 0 0 15px rgba(0,212,255,0.3), inset 0 0 15px rgba(0,212,255,0.1);
+    }
+    /* Dots around the ring */
+    .hallmark-dots {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      animation: hallmarkSpin 6s linear infinite;
+    }
+    .hallmark-dot {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: var(--docker-accent);
+      border-radius: 50%;
+      top: 50%; left: 50%;
+      box-shadow: 0 0 4px var(--docker-accent);
+    }
+
+    /* Signature block */
+    .cert-sig-block { text-align: center; width: 100%; }
+    .cert-sig-svg {
+      display: block;
+      margin: 0 auto 4px;
+      filter: drop-shadow(0 0 6px rgba(0,212,255,0.5));
+    }
+    .cert-sig-line {
+      width: 140px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,212,255,0.5), transparent);
+      margin: 0 auto 6px;
+    }
+    .cert-sig-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(0,212,255,0.6);
+      margin-bottom: 4px;
+    }
+    .cert-sig-role {
+      font-size: 0.55rem;
+      color: rgba(192,232,255,0.35);
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    .cert-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+    .cert-btn {
+      padding: 0.85rem 2rem;
+      border-radius: 10px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      cursor: none;
+      font-weight: 700;
+      border: 2px solid var(--docker-accent);
+      background: transparent;
+      color: var(--docker-accent);
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .cert-btn::before { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:var(--docker-accent); transition:left 0.3s; z-index:-1; }
+    .cert-btn:hover::before { left:0; }
+    .cert-btn:hover { color: var(--void); }
+    .cert-btn.primary { background: var(--docker-accent); color: var(--void); }
+    .cert-btn.primary::before { background: white; }
+    .cert-btn.primary:hover { color: var(--void); }
+
+    @media (max-width: 600px) {
+      .cert-layout { grid-template-columns: 1fr; }
+      .cert-left { border-right: none; border-bottom: 1px solid rgba(0,212,255,0.1); padding: 2rem; }
+      .cert-right { width: 100%; flex-direction: row; padding: 1.5rem 2rem; justify-content: space-around; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<!-- Background layers -->
+<div class="stars" id="stars"></div>
+<div class="grid-overlay"></div>
+<div class="scanlines"></div>
+<canvas class="particles-canvas" id="particles"></canvas>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg-circle c1"></div>
+  <div class="hero-bg-circle c2"></div>
+
+  <!-- Docker Whale -->
+  <div class="whale-container">
+    <div class="whale-tail"></div>
+    <div class="whale-body">
+      <div class="whale-eye"></div>
+    </div>
+    <!-- Container blocks on whale -->
+    <div class="container-block">APP</div>
+    <div class="container-block">SVC</div>
+    <div class="container-block">DB</div>
+    <div class="container-block">API</div>
+
+    <!-- Bubbles -->
+    <div class="bubble" style="width:8px;height:8px;left:180px;top:120px;animation-duration:2.5s;animation-delay:0s;"></div>
+    <div class="bubble" style="width:5px;height:5px;left:170px;top:130px;animation-duration:3s;animation-delay:0.8s;"></div>
+    <div class="bubble" style="width:10px;height:10px;left:190px;top:110px;animation-duration:2s;animation-delay:1.5s;"></div>
+  </div>
+
+  <h1 class="hero-title glitch" data-text="DOCKER UNIVERSE">DOCKER UNIVERSE</h1>
+  <p class="hero-sub">Container Mastery Awaits</p>
+  <p class="hero-desc">
+    Dive into the world of containerization. Build, ship, and run applications anywhere with confidence. Your journey from zero to Docker hero starts here.
+  </p>
+  <a href="#concepts" class="cta-btn">Begin Journey</a>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ===== CONCEPTS ===== -->
+<section id="concepts">
+  <div class="concepts">
+    <div class="reveal">
+      <div class="section-label">Core Concepts</div>
+      <h2 class="section-title">Master the <span>Essentials</span></h2>
+    </div>
+    <div class="cards-grid">
+      <div class="card reveal">
+        <span class="card-icon">📦</span>
+        <div class="card-title">Containers</div>
+        <p class="card-text">Lightweight, standalone executable packages that include everything needed to run an application: code, runtime, libraries, and system tools.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🖼️</span>
+        <div class="card-title">Images</div>
+        <p class="card-text">Read-only templates used to create containers. Built from Dockerfiles, images are layered and cached for efficiency and portability.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">📋</span>
+        <div class="card-title">Dockerfile</div>
+        <p class="card-text">A blueprint — a text file with instructions to assemble a Docker image. From base OS to final app layer, every step is version-controlled.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🌐</span>
+        <div class="card-title">Networks</div>
+        <p class="card-text">Docker's networking model allows containers to communicate securely. Bridge, host, overlay — choose the right topology for your architecture.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">💾</span>
+        <div class="card-title">Volumes</div>
+        <p class="card-text">Persistent data storage for containers. Volumes live outside the container lifecycle, ensuring data survives restarts and rebuilds.</p>
+      </div>
+      <div class="card reveal">
+        <span class="card-icon">🎭</span>
+        <div class="card-title">Compose</div>
+        <p class="card-text">Define and run multi-container applications with a single YAML file. Orchestrate complex stacks with one command: docker compose up.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PIPELINE ===== -->
+<section class="pipeline-section">
+  <div class="pipeline-inner">
+    <div class="reveal">
+      <div class="section-label">Workflow</div>
+      <h2 class="section-title">The Docker <span>Pipeline</span></h2>
+    </div>
+    <div class="pipeline reveal">
+      <div class="pipeline-step">
+        <div class="step-box">
+          <div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>
+          <span class="step-icon">📝</span>
+          <span>WRITE</span>
+        </div>
+        <div class="step-label">Dockerfile</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🔨</span>
+          <span>BUILD</span>
+        </div>
+        <div class="step-label">docker build</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🏷️</span>
+          <span>TAG</span>
+        </div>
+        <div class="step-label">docker tag</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">📤</span>
+          <span>PUSH</span>
+        </div>
+        <div class="step-label">docker push</div>
+      </div>
+      <div class="pipeline-arrow"><div class="flow-dot"></div></div>
+      <div class="pipeline-step">
+        <div class="step-box">
+          <span class="step-icon">🚀</span>
+          <span>RUN</span>
+        </div>
+        <div class="step-label">docker run</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TERMINAL ===== -->
+<section>
+  <div class="terminal-section reveal">
+    <div class="section-label">Commands</div>
+    <h2 class="section-title">Essential <span>Commands</span></h2>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span class="terminal-title">DOCKER CLI — BASH</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="comment"># Pull an image from Docker Hub</span></div>
+        <div><span class="cmd">$ docker pull nginx:latest</span></div>
+        <div class="output">latest: Pulling from library/<span class="highlight">nginx</span></div>
+        <div class="output">Status: Image is up to date for nginx:latest ✓</div>
+        <br/>
+        <div><span class="comment"># Build from Dockerfile</span></div>
+        <div><span class="cmd">$ docker build -t myapp:v1.0 .</span></div>
+        <div class="output">[+] Building <span class="highlight">3.2s</span> (10/10) FINISHED</div>
+        <br/>
+        <div><span class="comment"># Run container with port mapping</span></div>
+        <div><span class="cmd">$ docker run -d -p 8080:80 --name myapp myapp:v1.0</span></div>
+        <div class="output"><span class="highlight">a7b3c9d2e1f4...</span> (container started)</div>
+        <br/>
+        <div><span class="comment"># Inspect running containers</span></div>
+        <div><span class="cmd typing-line">$ docker ps --format "table {{.ID}}\t{{.Image}}\t{{.Status}}"</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section>
+  <div class="stats-section">
+    <div class="reveal">
+      <div class="section-label">By the Numbers</div>
+      <h2 class="section-title">Docker by the <span>Numbers</span></h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="13">0</span>
+        <span class="stat-label">Million+ Images on Hub</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="7">0</span>
+        <span class="stat-label">Billion+ Image Pulls</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="11">0</span>
+        <span class="stat-label">Million+ Developers</span>
+      </div>
+      <div class="stat-card reveal">
+        <span class="stat-number" data-target="100">0</span>
+        <span class="stat-label">% Portable Anywhere</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QUIZ SECTION ===== -->
+<section id="quiz">
+  <div class="quiz-section reveal">
+    <div class="section-label">Test Your Knowledge</div>
+    <h2 class="section-title">Docker <span>Quiz</span></h2>
+    <p style="color:rgba(192,232,255,0.5);font-weight:300;margin-top:0.5rem;">5 easy questions · Earn your certificate 🏆</p>
+
+    <!-- NAME GATE -->
+    <div class="name-gate" id="nameGate">
+      <span class="name-gate-icon">🐋</span>
+      <h3>Enter Your Name to Begin</h3>
+      <p>Your name will appear on the certificate you earn after completing the quiz!</p>
+      <div class="name-input-wrap">
+        <input class="name-input" id="playerNameInput" type="text" placeholder="Your full name..." maxlength="40" autocomplete="off"/>
+        <button class="start-btn" id="startQuizBtn" onclick="startQuiz()">START QUIZ →</button>
+      </div>
+      <p id="nameError" style="color:#ff4757;font-size:0.8rem;margin-top:0.8rem;display:none;">⚠ Please enter your name first!</p>
+    </div>
+
+    <!-- QUIZ ARENA -->
+    <div class="quiz-arena" id="quizArena">
+      <div class="quiz-header">
+        <div class="quiz-player">PLAYER: <span id="displayName">—</span></div>
+        <div class="quiz-score-display">SCORE: <span id="scoreDisplay">0</span> / <span id="totalDisplay">5</span></div>
+      </div>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+      <div id="questionCard" class="question-card">
+        <div class="question-num" id="questionNum">QUESTION 1 OF 10</div>
+        <div class="question-text" id="questionText">Loading...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+          NEXT QUESTION <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- CERTIFICATE WRAP -->
+    <div class="certificate-wrap" id="certWrap">
+      <div class="cert-container" id="certContainer">
+        <div class="cert-corner tl"></div>
+        <div class="cert-corner tr"></div>
+        <div class="cert-corner bl"></div>
+        <div class="cert-corner br"></div>
+
+        <div class="cert-layout">
+          <!-- LEFT: Main content -->
+          <div class="cert-left">
+            <div>
+              <div class="cert-header-row">
+                <span class="cert-badge">🏆</span>
+                <div class="cert-header-text">
+                  <span class="cert-title">Certificate of Achievement</span>
+                  <div class="cert-main-title">DOCKER UNIVERSE</div>
+                </div>
+              </div>
+
+              <div class="cert-body">This is to proudly certify that</div>
+              <div class="cert-name" id="certName">Your Name</div>
+              <div class="cert-body">has successfully completed the <strong style="color:var(--docker-accent);">Docker Knowledge Quiz</strong> and demonstrated foundational understanding of container technology.</div>
+              <br/>
+              <div class="cert-score-badge">
+                ⭐ &nbsp;<span id="certRank">Docker Explorer</span>
+              </div>
+            </div>
+
+            <div class="cert-bottom-row">
+              <div class="score-ring-wrap">
+                <div class="score-ring">
+                  <svg width="80" height="80" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="8"/>
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="url(#ringGrad)" stroke-width="8"
+                      stroke-linecap="round" stroke-dasharray="251.2" id="ringCircle" stroke-dashoffset="251.2"/>
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#00d4ff"/>
+                        <stop offset="100%" stop-color="#39ff14"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="score-ring-val">
+                    <span class="big" id="certScoreVal">0/5</span>
+                    <span class="small">SCORE</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="cert-date" id="certDate">Issued on —</div>
+                <div class="cert-seal-text">⚓ DOCKER UNIVERSE · OFFICIAL CERT</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Signature + Hallmark -->
+          <div class="cert-right">
+            <!-- Hallmark stamp -->
+            <div class="cert-hallmark">
+              <div class="hallmark-ring"></div>
+              <div class="hallmark-ring-2"></div>
+              <div class="hallmark-inner">🐋</div>
+              <div class="hallmark-dots" id="hallmarkDots"></div>
+            </div>
+
+            <!-- Owner block — clean, no wave -->
+            <div class="cert-sig-block">
+              <div class="cert-sig-line"></div>
+              <div class="cert-sig-name">AMIT CHAUDHRY</div>
+              <div class="cert-sig-role">Course Director · Docker Universe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-actions">
+        <button class="cert-btn primary" onclick="downloadCert()">⬇ DOWNLOAD CERTIFICATE</button>
+        <button class="cert-btn" onclick="retakeQuiz()">↺ RETAKE QUIZ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COMPLETION POPUP ===== -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-box">
+    <span class="popup-trophy" id="popupTrophy">🏆</span>
+    <div class="popup-title" id="popupTitle">QUIZ COMPLETE!</div>
+    <div class="popup-subtitle" id="popupSubtitle">You've answered all 5 questions</div>
+
+    <div class="popup-score-row">
+      <div class="popup-score-big" id="popupScoreBig">0<span>/5</span></div>
+      <div class="popup-rank-pill" id="popupRankPill">Docker Explorer</div>
+    </div>
+
+    <div class="popup-cert-cta">
+      <div class="popup-cert-icon">📜</div>
+      <div class="popup-cert-text">
+        <strong>YOUR CERTIFICATE IS READY</strong>
+        <p>Scroll down to view your personalized Docker Universe certificate signed by Amit Chaudhry — then download it as a PDF!</p>
+      </div>
+    </div>
+
+    <div class="popup-actions">
+      <button class="popup-btn primary" onclick="goToCertificate()">VIEW CERTIFICATE ↓</button>
+      <button class="popup-btn secondary" onclick="dismissPopup()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <span class="footer-logo">⚓ DOCKER UNIVERSE</span>
+  <p class="footer-text">Build Once · Ship Anywhere · Run Everything</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursorDot');
+  let mx = -100, my = -100, cx = -100, cy = -100;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.left = mx - 2.5 + 'px'; dot.style.top = my - 2.5 + 'px'; });
+  function animateCursor() {
+    cx += (mx - cx - 9) * 0.12;
+    cy += (my - cy - 9) * 0.12;
+    cursor.style.left = cx + 'px';
+    cursor.style.top = cy + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a, .card, .step-box, .cta-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => { cursor.style.transform = 'scale(2)'; cursor.style.borderColor = 'white'; });
+    el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; cursor.style.borderColor = 'var(--docker-accent)'; });
+  });
+
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 150; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*5}s;`;
+    starsEl.appendChild(s);
+  }
+
+  // Particles canvas
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+  const particles = Array.from({length: 40}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 2 + 0.5,
+    a: Math.random()
+  }));
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      p.a += 0.005;
+      const alpha = (Math.sin(p.a) * 0.5 + 0.5) * 0.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${alpha})`;
+      ctx.fill();
+    });
+    // Connect nearby
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,212,255,${(1 - dist/120) * 0.08})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Counter animation
+  function animateCounter(el, target, duration = 2000) {
+    let start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      const progress = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(ease * target) + (target === 100 ? '%' : '+');
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const statObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const target = parseInt(e.target.dataset.target);
+        animateCounter(e.target, target);
+        statObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stat-number').forEach(el => statObserver.observe(el));
+
+  // =====================================================
+  // QUIZ ENGINE
+  // =====================================================
+  const allQuestions = [
+    {
+      q: "What command is used to download a Docker image from Docker Hub?",
+      opts: ["docker build", "docker pull", "docker fetch", "docker get"],
+      correct: 1,
+      fun: "docker pull fetches images from a registry (like Docker Hub) to your local machine!"
+    },
+    {
+      q: "What file do you write to define how a Docker image is built?",
+      opts: ["docker-compose.yml", "Makefile", "Dockerfile", "container.json"],
+      correct: 2,
+      fun: "A Dockerfile is the blueprint — it lists every step to build your image layer by layer."
+    },
+    {
+      q: "Which command runs a new container from an image?",
+      opts: ["docker start", "docker run", "docker exec", "docker launch"],
+      correct: 1,
+      fun: "docker run creates and starts a brand new container from the specified image!"
+    },
+    {
+      q: "What does the -p flag do in 'docker run -p 8080:80'?",
+      opts: ["Sets CPU priority", "Maps host port 8080 to container port 80", "Names the container", "Sets memory limit"],
+      correct: 1,
+      fun: "Port mapping! -p hostPort:containerPort lets you access the container from your browser."
+    },
+    {
+      q: "Which command lists all currently running containers?",
+      opts: ["docker list", "docker containers", "docker ps", "docker show"],
+      correct: 2,
+      fun: "docker ps shows running containers. Add -a to see ALL containers including stopped ones."
+    },
+    {
+      q: "What is Docker Hub primarily used for?",
+      opts: ["Writing code", "Storing & sharing Docker images", "Monitoring containers", "Managing servers"],
+      correct: 1,
+      fun: "Docker Hub is the world's largest registry of container images — like GitHub but for images!"
+    },
+    {
+      q: "Which command stops a running container?",
+      opts: ["docker kill", "docker pause", "docker stop", "docker end"],
+      correct: 2,
+      fun: "docker stop gracefully shuts down a container by sending a SIGTERM signal first."
+    },
+    {
+      q: "What is a Docker Volume used for?",
+      opts: ["Networking between containers", "Persistent data storage", "Building images faster", "Running multiple commands"],
+      correct: 1,
+      fun: "Volumes store data outside the container so it persists even after the container is removed!"
+    },
+    {
+      q: "What does 'docker-compose up' do?",
+      opts: ["Pushes images to registry", "Starts all services defined in docker-compose.yml", "Updates Docker itself", "Builds a single image"],
+      correct: 1,
+      fun: "docker-compose up reads your YAML file and starts all defined services together in one shot!"
+    },
+    {
+      q: "Which base instruction starts every Dockerfile?",
+      opts: ["START", "BEGIN", "FROM", "INIT"],
+      correct: 2,
+      fun: "FROM sets the base image! Every Dockerfile must begin with FROM (e.g., FROM ubuntu:22.04)."
+    }
+  ];
+  // Pick 5 random questions each time
+  function pickQuestions() {
+    const shuffled = [...allQuestions].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 5);
+  }
+  let quizQuestions = [];
+
+  let playerName = '';
+  let currentQ = 0;
+  let score = 0;
+  let answered = false;
+
+  function startQuiz() {
+    const input = document.getElementById('playerNameInput');
+    const name = input.value.trim();
+    if (!name) {
+      document.getElementById('nameError').style.display = 'block';
+      input.focus();
+      return;
+    }
+    playerName = name;
+    quizQuestions = pickQuestions();
+    document.getElementById('nameError').style.display = 'none';
+    document.getElementById('nameGate').style.display = 'none';
+    document.getElementById('displayName').textContent = playerName.toUpperCase();
+    document.getElementById('totalDisplay').textContent = quizQuestions.length;
+    document.getElementById('quizArena').classList.add('active');
+    currentQ = 0; score = 0;
+    renderQuestion();
+  }
+
+  // Allow Enter key on name input
+  document.getElementById('playerNameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') startQuiz();
+  });
+
+  function renderQuestion() {
+    answered = false;
+    const q = quizQuestions[currentQ];
+    const total = quizQuestions.length;
+
+    document.getElementById('questionNum').textContent = `QUESTION ${currentQ + 1} OF ${total}`;
+    document.getElementById('questionText').textContent = q.q;
+    document.getElementById('scoreDisplay').textContent = score;
+    document.getElementById('progressBar').style.width = `${(currentQ / total) * 100}%`;
+
+    const nextBtn = document.getElementById('nextBtn');
+    nextBtn.classList.remove('visible');
+    nextBtn.innerHTML = currentQ < total - 1
+      ? 'NEXT QUESTION <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>'
+      : 'FINISH QUIZ 🏆';
+
+    const grid = document.getElementById('optionsGrid');
+    grid.innerHTML = '';
+    const labels = ['A', 'B', 'C', 'D'];
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="opt-label">${labels[i]}</span>${opt}`;
+      btn.onclick = () => selectAnswer(i, btn);
+      grid.appendChild(btn);
+    });
+
+    // Remove any old feedback
+    const oldFb = document.getElementById('answerFeedback');
+    if (oldFb) oldFb.remove();
+
+    // Animate card in
+    const card = document.getElementById('questionCard');
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = 'cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both';
+  }
+
+  function selectAnswer(chosen, btn) {
+    if (answered) return;
+    answered = true;
+    const q = quizQuestions[currentQ];
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const isCorrect = chosen === q.correct;
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      score++;
+      document.getElementById('scoreDisplay').textContent = score;
+      spawnConfetti(18);
+    } else {
+      btn.classList.add('wrong');
+      allBtns[q.correct].classList.add('reveal-correct');
+    }
+
+    // Show inline feedback below options
+    const fb = document.createElement('div');
+    fb.id = 'answerFeedback';
+    fb.className = 'answer-feedback ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+    if (isCorrect) {
+      fb.innerHTML = `
+        <div class="feedback-icon">✅</div>
+        <div class="feedback-text">
+          <span class="feedback-label">CORRECT!</span>
+          <span class="feedback-explain">${q.fun}</span>
+        </div>`;
+    } else {
+      fb.innerHTML = `
+        <div class="feedback-icon">❌</div>
+        <div class="feedback-text">
+          <span class="feedback-label">WRONG — Correct answer: ${q.opts[q.correct]}</span>
+          <span class="feedback-explain">${q.fun}</span>
+        </div>`;
+    }
+    document.getElementById('optionsGrid').insertAdjacentElement('afterend', fb);
+
+    document.getElementById('nextBtn').classList.add('visible');
+  }
+
+  function nextQuestion() {
+    currentQ++;
+    if (currentQ >= quizQuestions.length) {
+      // All done — show completion popup
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('scoreDisplay').textContent = score;
+      setTimeout(() => showCompletionPopup(), 300);
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showCompletionPopup() {
+    const pct = score / quizQuestions.length;
+    let rank = '🐋 Docker Explorer';
+    if (pct === 1) rank = '🥇 Docker Master';
+    else if (pct >= 0.8) rank = '🥈 Container Pro';
+    else if (pct >= 0.6) rank = '🥉 Docker Apprentice';
+
+    const trophies = ['🏆','🎉','🌟','🚀'];
+    document.getElementById('popupTrophy').textContent = pct === 1 ? '🏆' : pct >= 0.6 ? '🎉' : '📘';
+    document.getElementById('popupTitle').textContent = pct === 1 ? 'PERFECT SCORE!' : pct >= 0.6 ? 'QUIZ COMPLETE!' : 'QUIZ DONE!';
+    document.getElementById('popupSubtitle').textContent = `You answered ${score} out of ${quizQuestions.length} questions correctly`;
+    document.getElementById('popupScoreBig').innerHTML = `${score}<span>/${quizQuestions.length}</span>`;
+    document.getElementById('popupRankPill').textContent = rank;
+
+    document.getElementById('popupOverlay').classList.add('show');
+    for (let i = 0; i < 3; i++) setTimeout(() => spawnConfetti(30), i * 500);
+  }
+
+  function goToCertificate() {
+    dismissPopup();
+    showCertificate();
+  }
+
+  function dismissPopup() {
+    document.getElementById('popupOverlay').classList.remove('show');
+  }
+
+  function showCertificate() {
+    document.getElementById('quizArena').classList.remove('active');
+    const certWrap = document.getElementById('certWrap');
+    certWrap.classList.add('active');
+
+    document.getElementById('certName').textContent = playerName;
+    document.getElementById('certScoreVal').textContent = `${score}/${quizQuestions.length}`;
+
+    const pct = score / quizQuestions.length;
+    let rank = '🐋 Docker Explorer';
+    if (pct === 1) rank = '🥇 Docker Master';
+    else if (pct >= 0.8) rank = '🥈 Container Pro';
+    else if (pct >= 0.6) rank = '🥉 Docker Apprentice';
+    document.getElementById('certRank').textContent = rank;
+
+    const now = new Date();
+    document.getElementById('certDate').textContent = `Issued on ${now.toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' })}`;
+
+    // Build hallmark dots
+    const dotsEl = document.getElementById('hallmarkDots');
+    if (dotsEl && !dotsEl.children.length) {
+      for (let i = 0; i < 8; i++) {
+        const d = document.createElement('div');
+        d.className = 'hallmark-dot';
+        const angle = (i / 8) * 360;
+        const r = 36;
+        d.style.transform = `translate(${Math.cos(angle*Math.PI/180)*r - 2}px, ${Math.sin(angle*Math.PI/180)*r - 2}px)`;
+        dotsEl.appendChild(d);
+      }
+    }
+
+    // Animate score ring
+    const ring = document.getElementById('ringCircle');
+    const offset = 251.2 - (pct * 251.2);
+    setTimeout(() => {
+      ring.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1)';
+      ring.style.strokeDashoffset = offset;
+    }, 400);
+
+    for (let i = 0; i < 3; i++) setTimeout(() => spawnConfetti(40), i * 600);
+    certWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function retakeQuiz() {
+    score = 0; currentQ = 0;
+    quizQuestions = pickQuestions();
+    document.getElementById('certWrap').classList.remove('active');
+    document.getElementById('ringCircle').style.strokeDashoffset = '251.2';
+    document.getElementById('ringCircle').style.transition = 'none';
+    document.getElementById('quizArena').classList.add('active');
+    renderQuestion();
+    document.getElementById('quizArena').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function downloadCert() {
+    const w = window.open('', '_blank', 'width=1100,height=720');
+    const rank = document.getElementById('certRank').textContent;
+    const dateStr = document.getElementById('certDate').textContent;
+
+    // Build hallmark dots HTML
+    const dots = Array.from({length:8}).map((_,i) => {
+      const a = (i/8)*2*Math.PI - Math.PI/2;
+      const r = 38, x = 44 + r*Math.cos(a) - 2.5, y = 44 + r*Math.sin(a) - 2.5;
+      return '<div class="hm-dot" style="left:'+x+'px;top:'+y+'px;"></div>';
+    }).join('');
+
+    const styleTag   = '<' + 'style>';
+    const styleClose = '</' + 'style>';
+    const scriptTag  = '<' + 'script>';
+    const scriptClose = '</' + 'script>';
+
+    const css = [
+      '*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }',
+      '@page { size: A4 landscape; margin: 0; }',
+      'body { background:#000d1a; display:flex; justify-content:center; align-items:center; min-height:100vh; font-family:"Exo 2",sans-serif; padding:24px; }',
+      '.cert { position:relative; width:100%; max-width:980px; min-height:520px; background:linear-gradient(135deg,#000d1a 0%,#001828 40%,#000d1a 100%); border:2px solid rgba(0,212,255,0.45); border-radius:18px; display:grid; grid-template-columns:1fr 230px; overflow:hidden; box-shadow:0 0 60px rgba(0,212,255,0.12),0 0 120px rgba(0,0,0,0.8); }',
+      '.corner { position:absolute; width:44px; height:44px; border-color:rgba(0,212,255,0.55); border-style:solid; z-index:3; }',
+      '.tl { top:14px; left:14px;   border-width:2px 0 0 2px; border-radius:5px 0 0 0; }',
+      '.tr { top:14px; right:14px;  border-width:2px 2px 0 0; border-radius:0 5px 0 0; }',
+      '.bl { bottom:14px; left:14px;  border-width:0 0 2px 2px; border-radius:0 0 0 5px; }',
+      '.br { bottom:14px; right:14px; border-width:0 2px 2px 0; border-radius:0 0 5px 0; }',
+      '.left { padding:2.8rem 2.2rem 2.4rem 3rem; display:flex; flex-direction:column; justify-content:space-between; border-right:1px solid rgba(0,212,255,0.12); position:relative; z-index:1; }',
+      '.header-row { display:flex; align-items:center; gap:14px; margin-bottom:1.8rem; }',
+      '.badge-emoji { font-size:2.6rem; line-height:1; flex-shrink:0; }',
+      '.cert-label { font-family:"Exo 2",sans-serif; font-size:0.58rem; letter-spacing:5px; color:rgba(192,232,255,0.35); text-transform:uppercase; display:block; margin-bottom:5px; }',
+      '.cert-main-title { font-family:"Orbitron",sans-serif; font-size:1.9rem; font-weight:900; color:#00d4ff; letter-spacing:3px; line-height:1; text-shadow:0 0 24px rgba(0,212,255,0.45); }',
+      '.header-divider { width:100%; height:1px; background:linear-gradient(90deg,rgba(0,212,255,0.4),transparent); margin-bottom:1.6rem; }',
+      '.certify-txt { font-size:0.82rem; color:rgba(192,232,255,0.4); font-weight:300; letter-spacing:1px; margin-bottom:6px; }',
+      '.recipient-name { font-family:"Orbitron",sans-serif; font-size:2.4rem; font-weight:900; color:#ffffff; letter-spacing:2px; line-height:1.15; margin-bottom:1rem; text-shadow:0 0 30px rgba(0,212,255,0.5),0 0 60px rgba(0,212,255,0.2),0 2px 4px rgba(0,0,0,0.6); }',
+      '.completion-txt { font-size:0.84rem; color:rgba(192,232,255,0.45); font-weight:300; line-height:1.6; margin-bottom:1.2rem; }',
+      '.completion-txt strong { color:#00d4ff; font-weight:600; }',
+      '.score-pill { display:inline-flex; align-items:center; gap:8px; background:rgba(0,212,255,0.07); border:1px solid rgba(0,212,255,0.28); border-radius:50px; padding:0.38rem 1rem; font-family:"Orbitron",sans-serif; font-size:0.68rem; color:#00d4ff; letter-spacing:1px; }',
+      '.bottom-meta { display:flex; align-items:flex-end; justify-content:space-between; padding-top:1.2rem; border-top:1px solid rgba(0,212,255,0.08); margin-top:auto; }',
+      '.issue-date { font-size:0.68rem; color:rgba(192,232,255,0.28); letter-spacing:2px; }',
+      '.cert-id { font-family:"Orbitron",sans-serif; font-size:0.48rem; letter-spacing:2px; color:rgba(0,212,255,0.25); }',
+      '.right { background:linear-gradient(180deg,rgba(0,36,64,0.5) 0%,rgba(0,18,36,0.8) 100%); padding:2.4rem 1.8rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.6rem; position:relative; z-index:1; }',
+      '.hallmark { position:relative; width:88px; height:88px; }',
+      '.hm-outer { position:absolute; inset:0; border-radius:50%; border:2px solid rgba(0,212,255,0.5); }',
+      '.hm-mid { position:absolute; inset:7px; border-radius:50%; border:1px dashed rgba(0,212,255,0.3); }',
+      '.hm-core { position:absolute; inset:16px; border-radius:50%; background:radial-gradient(circle at 40% 40%,rgba(0,212,255,0.25),rgba(0,26,52,0.9)); border:1.5px solid rgba(0,212,255,0.5); display:flex; align-items:center; justify-content:center; font-size:1.7rem; box-shadow:0 0 18px rgba(0,212,255,0.35),inset 0 0 12px rgba(0,212,255,0.1); }',
+      '.hm-dot { position:absolute; width:5px; height:5px; background:#00d4ff; border-radius:50%; box-shadow:0 0 5px #00d4ff; }',
+      '.right-divider { width:60px; height:1px; background:linear-gradient(90deg,transparent,rgba(0,212,255,0.4),transparent); }',
+      '.owner-block { text-align:center; width:100%; }',
+      '.owner-name { font-family:"Orbitron",sans-serif; font-size:1.05rem; font-weight:900; color:#ffffff; letter-spacing:2px; line-height:1.2; text-shadow:0 0 16px rgba(0,212,255,0.6); margin-bottom:5px; }',
+      '.owner-sig-line { width:130px; height:1.5px; background:linear-gradient(90deg,transparent,rgba(0,212,255,0.6),transparent); margin:0 auto 8px; }',
+      '.owner-role { font-size:0.6rem; color:rgba(192,232,255,0.35); letter-spacing:2px; text-transform:uppercase; line-height:1.5; }',
+      '.owner-role span { color:rgba(0,212,255,0.6); }'
+    ].join(' ');
+
+    const html =
+      '<!DOCTYPE html><html><head>' +
+      '<meta charset="UTF-8"/>' +
+      '<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>' +
+      styleTag + css + styleClose +
+      '</head><body>' +
+      '<div class="cert">' +
+        '<div class="corner tl"></div><div class="corner tr"></div>' +
+        '<div class="corner bl"></div><div class="corner br"></div>' +
+        '<div class="left">' +
+          '<div>' +
+            '<div class="header-row">' +
+              '<span class="badge-emoji">🏆</span>' +
+              '<div><span class="cert-label">Certificate of Achievement</span>' +
+              '<div class="cert-main-title">DOCKER UNIVERSE</div></div>' +
+            '</div>' +
+            '<div class="header-divider"></div>' +
+            '<div class="certify-txt">This is to proudly certify that</div>' +
+            '<div class="recipient-name">' + playerName + '</div>' +
+            '<div class="completion-txt">has successfully completed the <strong>Docker Knowledge Quiz</strong> and demonstrated a solid foundational understanding of container technology.</div>' +
+            '<div class="score-pill">⭐ &nbsp;' + rank + ' &nbsp;&nbsp;|&nbsp;&nbsp; Score: ' + score + ' / ' + quizQuestions.length + '</div>' +
+          '</div>' +
+          '<div class="bottom-meta">' +
+            '<div class="issue-date">' + dateStr + '</div>' +
+            '<div class="cert-id">⚓ &nbsp;DOCKER UNIVERSE &nbsp;·&nbsp; OFFICIAL CERTIFICATION</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="right">' +
+          '<div class="hallmark">' +
+            '<div class="hm-outer"></div><div class="hm-mid"></div>' +
+            '<div class="hm-core">🐋</div>' +
+            dots +
+          '</div>' +
+          '<div class="right-divider"></div>' +
+          '<div class="owner-block">' +
+            '<div class="owner-sig-line"></div>' +
+            '<div class="owner-name">AMIT CHAUDHRY</div>' +
+            '<div class="owner-role">Course Director<br/><span>Docker Universe</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      scriptTag + 'window.onload=function(){window.print();}' + scriptClose +
+      '</body></html>';
+
+    w.document.write(html);
+    w.document.close();
+  }
+
+  function spawnConfetti(count = 30) {
+    const colors = ['#00d4ff','#39ff14','#ffffff','#0db7ed','#ffd700','#ff6b6b'];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left:${Math.random()*100}vw;
+        top:${Math.random()*30}vh;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-duration:${Math.random()*2+1.5}s;
+        animation-delay:${Math.random()*0.5}s;
+        transform:rotate(${Math.random()*360}deg);
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        width:${Math.random()*8+4}px;height:${Math.random()*8+4}px;
+      `;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+  }
+
+  // Update cursor for quiz interactive elements
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest('.option-btn, .next-btn, .start-btn, .cert-btn, .popup-dismiss, .name-input');
+    if (el) { cursor.style.transform = 'scale(2)'; cursor.style.borderColor = 'white'; }
+    else { cursor.style.transform = 'scale(1)'; cursor.style.borderColor = 'var(--docker-accent)'; }
+  });
+</script>
+</body>
+</html>
+
